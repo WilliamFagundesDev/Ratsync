@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FFmpeg Core Test</title>
+  <script src="https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js"></script>
+</head>
+<body>
+  <h1>Test</h1>
+  <script>
+    (async () => {
+      try {
+        const core = await window.createFFmpegCore({
+          wasmURL: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.wasm'
+        });
+        console.log("Core loaded:", Object.keys(core));
+        console.log("Has exec?", typeof core.exec);
+        
+        // Let's fetch cam2.mp4
+        const resp = await fetch('cam2.mp4');
+        const buf = await resp.arrayBuffer();
+        core.FS.writeFile('input.vid', new Uint8Array(buf));
+        
+        console.log("Executing...");
+        core.exec('-y', '-i', 'input.vid', '-c:v', 'copy', '-an', '-f', 'mp4', 'output.mp4');
+        console.log("Ret:", core.ret);
+        
+        const out = core.FS.readFile('output.mp4');
+        console.log("Out size:", out.length);
+        document.body.innerHTML += "<br>SUCCESS!";
+      } catch (e) {
+        console.error("Test Error:", e);
+        document.body.innerHTML += "<br>ERROR: " + e.message;
+      }
+    })();
+  </script>
+</body>
+</html>
